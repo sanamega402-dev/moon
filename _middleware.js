@@ -1,13 +1,12 @@
 export async function onRequest({ request, next }) {
   const ua = request.headers.get('User-Agent') || '';
   
-  // Проверяем, является ли запрос от Twitter-бота
+  // Если это Twitter-бот
   if (/Twitterbot/i.test(ua)) {
     try {
-      // Запрашиваем контент moonshot.com на стороне сервера
+      // Серверный запрос к moonshot.com
       const response = await fetch('https://moonshot.com');
       
-      // Если ответ успешный, возвращаем HTML
       if (response.ok) {
         const html = await response.text();
         return new Response(html, {
@@ -18,7 +17,6 @@ export async function onRequest({ request, next }) {
         });
       }
     } catch (e) {
-      // Если moonshot недоступен — редирект
       return new Response(null, {
         status: 301,
         headers: { 'Location': 'https://moonshot.com' }
@@ -26,6 +24,6 @@ export async function onRequest({ request, next }) {
     }
   }
 
-  // Если это обычный пользователь — отдаем основной сайт
+  // Для остальных — отдаем файлы из папки public
   return next();
 }
