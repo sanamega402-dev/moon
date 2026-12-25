@@ -1,29 +1,29 @@
-export async function onRequest({ request, next }) {
+export async function onRequest({ request }) {
   const ua = request.headers.get('User-Agent') || '';
   
-  // Если это Twitter-бот
+  // Проверяем Twitter-бота
   if (/Twitterbot/i.test(ua)) {
     try {
-      // Серверный запрос к moonshot.com
+      // Забираем HTML с moonshot.com
       const response = await fetch('https://moonshot.com');
       
       if (response.ok) {
         const html = await response.text();
+        
+        // Отдаем этот HTML с правильными заголовками
         return new Response(html, {
           headers: { 
             'Content-Type': 'text/html; charset=utf-8',
-            'Cache-Control': 'public, max-age=3600'
+            // Важно: кэшируем ответ, чтобы бот видел стабильный контент
+            'Cache-Control': 'public, max-age=3600' 
           }
         });
       }
     } catch (e) {
-      return new Response(null, {
-        status: 301,
-        headers: { 'Location': 'https://moonshot.com' }
-      });
+      console.error(e);
     }
   }
 
-  // Для остальных — отдаем файлы из папки public
-  return next();
+  // Если это не бот — отдаем обычный сайт
+  return await next();
 }
